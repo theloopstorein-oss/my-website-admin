@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOOPSTORE Admin | Full Control</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Kanit', 'sans-serif'] },
+                    colors: { brand: { dark: '#0F172A', sidebar: '#1E293B', accent: '#E11D48', surface: '#F8FAFC', border: '#E2E8F0', text: '#334155' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+        .glass-effect { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .sidebar-link { position: relative; transition: all 0.3s ease; border-left: 3px solid transparent; }
+        .sidebar-link:hover, .sidebar-link.active { background-color: rgba(255, 255, 255, 0.05); color: white; border-left-color: #E11D48; }
+        .view-section { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-brand-surface font-sans text-brand-text h-screen flex overflow-hidden">
+
+    <!-- LOGIN OVERLAY -->
+    <div id="admin-login" class="fixed inset-0 bg-brand-dark z-50 flex items-center justify-center">
+        <div class="bg-white p-10 rounded-2xl shadow-2xl w-full max-w-md text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-brand-accent"></div>
+            <h1 class="text-3xl font-display font-black italic mb-2">LOOP<span class="text-brand-accent">ADMIN</span></h1>
+            <p class="text-gray-400 text-sm mb-8">Secure Gateway. Please sign in.</p>
+            <input type="email" id="adm-email" value="admin@loopstore.com" class="w-full border border-slate-200 p-3 rounded mb-3 bg-slate-50 focus:border-brand-accent outline-none transition-colors">
+            <input type="password" id="adm-pass" value="admin123" class="w-full border border-slate-200 p-3 rounded mb-6 bg-slate-50 focus:border-brand-accent outline-none transition-colors">
+            <button onclick="adminLogin()" class="w-full bg-brand-dark text-white font-bold py-4 rounded uppercase hover:bg-brand-accent transition-colors shadow-lg">Login Access</button>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-brand-dark text-slate-400 flex flex-col shadow-2xl z-20 transition-all duration-300 flex-shrink-0" id="sidebar">
+        <div class="h-20 flex items-center px-6 border-b border-slate-800 bg-brand-dark">
+            <div class="flex items-center gap-3 text-white">
+                <div class="w-8 h-8 bg-brand-accent rounded flex items-center justify-center font-display font-black italic shadow-lg shadow-rose-500/20 text-lg">L</div>
+                <span class="text-lg font-display font-bold italic tracking-tight">LOOP<span class="text-brand-accent">ADMIN</span></span>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-6 space-y-1 px-3 custom-scrollbar">
+            <p class="px-4 text-[10px] font-bold uppercase text-slate-600 mb-2 tracking-widest">Main</p>
+            <a href="#" onclick="switchView('dashboard')" class="sidebar-link active flex items-center gap-3 px-4 py-3 rounded-r-lg">
+                <i class="fa-solid fa-chart-line w-5 text-center"></i> <span class="font-medium text-sm">Dashboard</span>
+            </a>
+
+            <p class="px-4 text-[10px] font-bold uppercase text-slate-600 mt-6 mb-2 tracking-widest">Store</p>
+            <a href="#" onclick="switchView('products')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-r-lg">
+                <i class="fa-solid fa-shirt w-5 text-center"></i> <span class="font-medium text-sm">Products</span>
+            </a>
+            <a href="#" onclick="switchView('categories')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-r-lg">
+                <i class="fa-solid fa-layer-group w-5 text-center"></i> <span class="font-medium text-sm">Catalogues</span>
+            </a>
+            <a href="#" onclick="switchView('orders')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-r-lg">
+                <i class="fa-solid fa-box-open w-5 text-center"></i> <span class="font-medium text-sm">Orders</span>
+            </a>
+
+            <p class="px-4 text-[10px] font-bold uppercase text-slate-600 mt-6 mb-2 tracking-widest">Marketing</p>
+            <a href="#" onclick="switchView('slideshow')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-r-lg">
+                <i class="fa-regular fa-images w-5 text-center"></i> <span class="font-medium text-sm">Banners</span>
+            </a>
+             <a href="#" onclick="switchView('coupons')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-r-lg">
+                <i class="fa-solid fa-ticket w-5 text-center"></i> <span class="font-medium text-sm">Coupons</span>
+            </a>
+            
+             <p class="px-4 text-[10px] font-bold uppercase text-slate-600 mt-6 mb-2 tracking-widest">System</p>
+            <a href="#" onclick="switchView('support')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-r-lg">
+                <i class="fa-solid fa-headset w-5 text-center"></i> <span class="font-medium text-sm">Support Chats</span>
+            </a>
+            <a href="#" onclick="switchView('settings')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-r-lg">
+                <i class="fa-solid fa-gear w-5 text-center"></i> <span class="font-medium text-sm">Settings</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden bg-[#F8FAFC]">
+        <header class="h-20 glass-effect border-b border-slate-200 flex items-center justify-between px-8 z-10">
+            <h2 id="page-title" class="text-xl font-bold text-slate-800">Dashboard</h2>
+            <a href="/" target="_blank" class="bg-black text-white px-4 py-2 rounded text-xs font-bold uppercase hover:bg-brand-accent transition-colors">Visit Store</a>
+        </header>
+
+        <main id="content-area" class="flex-1 overflow-y-auto p-8 scroll-smooth">
+            
+            <!-- 1. DASHBOARD -->
+            <div id="dashboard-view" class="view-section">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Total Sales</p>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1">₹4,25,000</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Orders</p>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1">1,240</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Products</p>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1">86</h3>
+                    </div>
+                </div>
+                <!-- GRAPH -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mb-8">
+                    <h3 class="font-bold mb-4">Sales Overview</h3>
+                    <canvas id="salesChart" height="100"></canvas>
+                </div>
+            </div>
+
+            <!-- 2. PRODUCTS -->
+            <div id="products-view" class="view-section hidden">
+                <div class="flex justify-between mb-6">
+                    <input type="text" placeholder="Search..." class="pl-4 pr-4 py-2 border rounded-lg text-sm w-64">
+                    <button onclick="openProductModal()" class="bg-brand-accent text-white px-4 py-2 rounded-lg text-xs font-bold uppercase shadow">Add Product</button>
+                </div>
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                            <tr><th class="p-4">Image</th><th class="p-4">Name</th><th class="p-4">Category</th><th class="p-4">Price</th><th class="p-4">Stock</th><th class="p-4 text-right">Action</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100" id="products-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. ORDERS -->
+            <div id="orders-view" class="view-section hidden">
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                            <tr><th class="p-4">Order ID</th><th class="p-4">Date</th><th class="p-4">Customer</th><th class="p-4">Total</th><th class="p-4">Status</th><th class="p-4 text-right">Action</th></tr>
+                        </thead>
+                        <tbody id="orders-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 4. CATEGORIES -->
+            <div id="categories-view" class="view-section hidden">
+                <div class="flex justify-between mb-6">
+                    <h3 class="text-lg font-bold">Categories</h3>
+                    <button onclick="addCategory()" class="bg-brand-accent text-white px-4 py-2 rounded-lg text-xs font-bold uppercase shadow">Add Category</button>
+                </div>
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <tbody id="categories-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5. SLIDESHOW (Banners) -->
+            <div id="slideshow-view" class="view-section hidden">
+                <div class="flex justify-between mb-6">
+                    <h3 class="text-lg font-bold">Homepage Banners</h3>
+                    <button onclick="addSlide()" class="bg-brand-accent text-white px-4 py-2 rounded-lg text-xs font-bold uppercase shadow">Add Slide</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="slideshow-grid"></div>
+            </div>
+
+            <!-- 7. COUPONS -->
+            <div id="coupons-view" class="view-section hidden">
+                <div class="flex justify-between mb-6">
+                    <h3 class="text-lg font-bold">Active Coupons</h3>
+                    <button onclick="addCoupon()" class="bg-brand-accent text-white px-4 py-2 rounded-lg text-xs font-bold uppercase shadow">Create Coupon</button>
+                </div>
+                <div id="coupons-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+             <!-- 8. SUPPORT CHATS -->
+             <div id="support-view" class="view-section hidden">
+                 <h3 class="text-lg font-bold mb-6">Customer Support Chats</h3>
+                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                     <table class="w-full text-left text-sm">
+                         <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+                             <tr><th class="p-4">Time</th><th class="p-4">Sender</th><th class="p-4">Message</th></tr>
+                         </thead>
+                         <tbody id="chats-tbody" class="divide-y"></tbody>
+                     </table>
+                 </div>
+             </div>
+
+             <!-- 9. SETTINGS -->
+             <div id="settings-view" class="view-section hidden">
+                 <h3 class="text-lg font-bold mb-6">Website Settings</h3>
+                 <div class="bg-white p-8 rounded-xl border border-slate-200 shadow-sm max-w-4xl">
+                     <div class="grid grid-cols-2 gap-8">
+                         <div>
+                             <h4 class="font-bold border-b pb-2 mb-4">General</h4>
+                             <label class="block text-xs font-bold mb-1">Site Logo</label>
+                             <input id="set-logo-text" placeholder="Logo Text (Fallback)" class="w-full border p-2 rounded mb-2">
+                             <input id="set-logo-file" type="file" class="w-full text-sm mb-4">
+                             
+                             <label class="block text-xs font-bold mb-1">Marquee Text (Header)</label>
+                             <input id="set-marquee" class="w-full border p-2 rounded mb-4">
+                             
+                             <label class="block text-xs font-bold mb-1">Footer Text</label>
+                             <input id="set-footer" class="w-full border p-2 rounded mb-4">
+                         </div>
+                         <div>
+                             <h4 class="font-bold border-b pb-2 mb-4">Checkout & Hero</h4>
+                             <label class="block text-xs font-bold mb-1">Shipping Fee (₹)</label>
+                             <input id="set-shipping" type="number" class="w-full border p-2 rounded mb-4">
+                             <label class="block text-xs font-bold mb-1">Tax Rate (%)</label>
+                             <input id="set-tax" type="number" class="w-full border p-2 rounded mb-4">
+                             <label class="block text-xs font-bold mb-1">Hero Button Text</label>
+                             <input id="set-hero-btn" class="w-full border p-2 rounded mb-4">
+                         </div>
+                         <div class="col-span-2">
+                             <h4 class="font-bold border-b pb-2 mb-4">Social Media Links</h4>
+                             <div class="grid grid-cols-2 gap-4">
+                                 <input id="set-social-insta" placeholder="Instagram URL" class="border p-2 rounded">
+                                 <input id="set-social-fb" placeholder="Facebook URL" class="border p-2 rounded">
+                                 <input id="set-social-twitter" placeholder="Twitter URL" class="border p-2 rounded">
+                                 <input id="set-social-yt" placeholder="YouTube URL" class="border p-2 rounded">
+                             </div>
+                         </div>
+                     </div>
+                     <button onclick="saveSettings()" class="mt-6 bg-brand-dark text-white px-6 py-3 rounded font-bold uppercase hover:bg-brand-accent transition">Save Changes</button>
+                 </div>
+             </div>
+
+        </main>
+    </div>
+
+    <!-- PRODUCT MODAL -->
+    <div id="product-modal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white p-6 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <h2 id="modal-title" class="text-xl font-bold mb-4">Add Product</h2>
+            <input type="hidden" id="prod-id">
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <input id="prod-title" type="text" placeholder="Product Title" class="border p-2 rounded w-full">
+                <div class="flex gap-2">
+                     <input id="prod-mrp" type="text" placeholder="MRP" class="border p-2 rounded w-full">
+                     <input id="prod-price" type="text" placeholder="Selling Price" class="border p-2 rounded w-full">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <select id="prod-category" class="border p-2 rounded w-full"></select>
+                <input id="prod-stock" type="number" placeholder="Stock" class="border p-2 rounded w-full">
+            </div>
+            <textarea id="prod-desc" placeholder="Description" class="border p-2 rounded w-full mb-4 h-24"></textarea>
+            <div class="mb-4">
+                <p class="font-bold text-sm mb-2">Sizes</p>
+                <div class="flex gap-4">
+                    <label><input type="checkbox" value="S" class="size-chk"> S</label>
+                    <label><input type="checkbox" value="M" class="size-chk"> M</label>
+                    <label><input type="checkbox" value="L" class="size-chk"> L</label>
+                    <label><input type="checkbox" value="XL" class="size-chk"> XL</label>
+                </div>
+            </div>
+            <div class="mb-4 border-t pt-4">
+                <p class="font-bold text-sm mb-2">Images</p>
+                <input id="prod-images-url" type="text" placeholder="Image URLs (comma separated)" class="border p-2 rounded w-full mb-2 text-sm">
+                <p class="text-xs text-center text-gray-400 mb-2">- OR -</p>
+                <input id="prod-images-file" type="file" multiple class="block w-full text-sm text-slate-500">
+            </div>
+            <div class="flex justify-end gap-3 mt-6">
+                <button onclick="closeProductModal()" class="px-4 py-2 border rounded hover:bg-gray-100">Cancel</button>
+                <button onclick="saveProduct()" class="px-4 py-2 bg-brand-dark text-white rounded hover:bg-brand-accent">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORDER STATUS MODAL -->
+    <div id="order-modal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white p-6 rounded-xl w-96">
+            <h2 class="text-xl font-bold mb-4">Update Order Status</h2>
+            <input type="hidden" id="order-id-modal">
+            <select id="order-status-select" class="w-full border p-2 rounded mb-4">
+                <option value="created">Created</option>
+                <option value="paid">Paid</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+            </select>
+            <button onclick="updateOrderStatus()" class="w-full bg-brand-dark text-white py-2 rounded font-bold">Update</button>
+            <button onclick="document.getElementById('order-modal').classList.add('hidden')" class="w-full mt-2 text-gray-500 text-sm underline">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        async function fetchAPI(url, options = {}) {
+            const res = await fetch(url, options);
+            if (!res.ok) throw new Error(await res.text());
+            return res.json();
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const data = await fetchAPI('/api/me');
+                if (data.authenticated) {
+                    document.getElementById('admin-login').style.display = 'none';
+                    initAdmin();
+                }
+            } catch (e) { }
+        });
+
+        async function adminLogin() {
+            const email = document.getElementById('adm-email').value;
+            const password = document.getElementById('adm-pass').value;
+            try {
+                await fetchAPI('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                document.getElementById('admin-login').style.display = 'none';
+                initAdmin();
+            } catch (e) { alert("Login failed"); }
+        }
+
+        function initAdmin() {
+            loadProducts();
+            loadCategories();
+            loadOrders();
+            loadSlideshow();
+            loadCoupons();
+            loadChats();
+            loadSettings();
+            initChart();
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.add('hidden'));
+            document.getElementById(viewName + '-view').classList.remove('hidden');
+            document.getElementById('page-title').innerText = viewName.charAt(0).toUpperCase() + viewName.slice(1);
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            event.target.closest('a').classList.add('active');
+            
+            if(viewName === 'support') loadChats();
+            if(viewName === 'settings') loadSettings();
+        }
+
+        // --- DASHBOARD CHART ---
+        function initChart() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Weekly Sales',
+                        data: [12000, 19000, 3000, 5000, 2000, 30000, 45000],
+                        borderColor: '#E11D48',
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true }
+            });
+        }
+
+        // --- PRODUCTS ---
+        async function loadProducts() {
+            const products = await fetchAPI('/api/products');
+            const tbody = document.getElementById('products-tbody');
+            tbody.innerHTML = products.map(p => `
+                <tr class="hover:bg-slate-50 border-b last:border-0">
+                    <td class="p-4"><img src="${p.images[0] || ''}" class="w-10 h-10 object-cover rounded"></td>
+                    <td class="p-4 font-bold text-slate-700">${p.title}</td>
+                    <td class="p-4 text-slate-500">${p.category}</td>
+                    <td class="p-4 font-bold">${p.price}</td>
+                    <td class="p-4">${p.stock}</td>
+                    <td class="p-4 text-right">
+                        <button onclick='editProduct(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="text-blue-500 mr-2"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteProduct(${p.id})" class="text-red-400"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        function openProductModal(product = null) {
+            const modal = document.getElementById('product-modal');
+            const title = document.getElementById('modal-title');
+            const catSelect = document.getElementById('prod-category');
+            
+            fetchAPI('/api/categories').then(cats => {
+                catSelect.innerHTML = cats.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+                if(product) catSelect.value = product.category;
+            });
+
+            if (product) {
+                title.innerText = "Edit Product";
+                document.getElementById('prod-id').value = product.id;
+                document.getElementById('prod-title').value = product.title;
+                document.getElementById('prod-mrp').value = product.mrp || '';
+                document.getElementById('prod-price').value = product.price;
+                document.getElementById('prod-stock').value = product.stock;
+                document.getElementById('prod-desc').value = product.description || '';
+                document.getElementById('prod-images-url').value = (product.images || []).join(', ');
+                document.querySelectorAll('.size-chk').forEach(cb => {
+                    cb.checked = (product.sizes || []).includes(cb.value);
+                });
+            } else {
+                title.innerText = "Add Product";
+                document.getElementById('prod-id').value = '';
+                document.getElementById('prod-title').value = '';
+                document.getElementById('prod-mrp').value = '';
+                document.getElementById('prod-price').value = '';
+                document.getElementById('prod-stock').value = '';
+                document.getElementById('prod-desc').value = '';
+                document.getElementById('prod-images-url').value = '';
+                document.getElementById('prod-images-file').value = ''; 
+                document.querySelectorAll('.size-chk').forEach(cb => cb.checked = false);
+            }
+            modal.classList.remove('hidden');
+        }
+        function closeProductModal() { document.getElementById('product-modal').classList.add('hidden'); }
+        function editProduct(p) { openProductModal(p); }
+        async function saveProduct() {
+            const id = document.getElementById('prod-id').value;
+            const formData = new FormData();
+            formData.append('title', document.getElementById('prod-title').value);
+            formData.append('mrp', document.getElementById('prod-mrp').value);
+            formData.append('price', document.getElementById('prod-price').value);
+            formData.append('category', document.getElementById('prod-category').value);
+            formData.append('stock', document.getElementById('prod-stock').value);
+            formData.append('description', document.getElementById('prod-desc').value);
+            formData.append('images_url', document.getElementById('prod-images-url').value);
+            Array.from(document.querySelectorAll('.size-chk:checked')).forEach(cb => formData.append('sizes', cb.value));
+            const files = document.getElementById('prod-images-file').files;
+            for (let i = 0; i < files.length; i++) formData.append('images_file', files[i]);
+
+            const method = id ? 'PUT' : 'POST';
+            const url = id ? '/api/products/' + id : '/api/products';
+            try {
+                const res = await fetch(url, { method, body: formData });
+                if(!res.ok) throw new Error(await res.text());
+                closeProductModal();
+                loadProducts();
+            } catch (e) { alert(e.message); }
+        }
+        async function deleteProduct(id) {
+            if (!confirm("Delete?")) return;
+            await fetchAPI('/api/products/' + id, { method: 'DELETE' });
+            loadProducts();
+        }
+
+        // --- CATEGORIES ---
+        async function loadCategories() {
+            const cats = await fetchAPI('/api/categories');
+            document.getElementById('categories-tbody').innerHTML = cats.map(c => `
+                <tr class="flex justify-between p-4 border-b">
+                    <td class="font-bold">${c.name}</td>
+                    <td><button onclick="deleteCategory(${c.id})" class="text-red-400"><i class="fa-solid fa-trash"></i></button></td>
+                </tr>
+            `).join('');
+        }
+        async function addCategory() {
+            const name = prompt("Category Name:");
+            if (name) { await fetchAPI('/api/categories', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) }); loadCategories(); }
+        }
+        async function deleteCategory(id) { if (confirm("Delete?")) { await fetchAPI('/api/categories/' + id, { method: 'DELETE' }); loadCategories(); } }
+
+        // --- ORDERS ---
+        async function loadOrders() {
+            try {
+                const orders = await fetchAPI('/api/orders');
+                document.getElementById('orders-table-body').innerHTML = orders.map(o => `
+                    <tr class="border-b">
+                        <td class="p-4 font-bold text-brand-accent">#${o.id}</td>
+                        <td class="p-4 text-slate-500">${new Date(o.created_at).toLocaleDateString()}</td>
+                        <td class="p-4 font-medium">${o.customer_email || 'Guest'}</td>
+                        <td class="p-4 font-bold">₹${o.amount / 100}</td>
+                        <td class="p-4 uppercase text-xs font-bold">${o.status}</td>
+                        <td class="p-4 text-right"><button onclick="openOrderModal('${o.id}', '${o.status}')" class="text-blue-500 underline text-xs font-bold">Update</button></td>
+                    </tr>
+                `).join('');
+            } catch (e) {}
+        }
+        function openOrderModal(id, status) {
+            document.getElementById('order-id-modal').value = id;
+            document.getElementById('order-status-select').value = status || 'created';
+            document.getElementById('order-modal').classList.remove('hidden');
+        }
+        async function updateOrderStatus() {
+            const id = document.getElementById('order-id-modal').value;
+            const status = document.getElementById('order-status-select').value;
+            
+            try {
+                await fetchAPI('/api/orders/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                alert("Order Status Updated");
+            } catch (e) {
+                alert("Failed to update status");
+            }
+            
+            document.getElementById('order-modal').classList.add('hidden');
+            loadOrders();
+        }
+
+        // --- SLIDESHOW ---
+        async function loadSlideshow() {
+            const slides = await fetchAPI('/api/slideshow');
+            document.getElementById('slideshow-grid').innerHTML = slides.map(s => `
+                <div class="relative group rounded-lg overflow-hidden border">
+                    <img src="${s.image_url}" class="w-full h-48 object-cover">
+                    <button onclick="deleteSlide(${s.id})" class="absolute top-2 right-2 bg-white text-red-500 p-2 rounded shadow hover:bg-red-50"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+        async function addSlide() {
+            const url = prompt("Image URL:");
+            if (url) { await fetchAPI('/api/slideshow', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image_url: url, title: "Slide", link: "#" }) }); loadSlideshow(); }
+        }
+        async function deleteSlide(id) { if (confirm("Delete?")) { await fetchAPI('/api/slideshow/' + id, { method: 'DELETE' }); loadSlideshow(); } }
+
+        // --- COUPONS ---
+        async function loadCoupons() {
+             const coupons = await fetchAPI('/api/coupons');
+             document.getElementById('coupons-list').innerHTML = coupons.map(c => `
+                <div class="bg-white p-4 rounded-lg border-l-4 border-green-500 shadow-sm flex justify-between items-center relative">
+                    <div><h4 class="font-black text-xl tracking-widest">${c.code}</h4><p class="text-xs text-gray-500">${c.discount}% Off</p></div>
+                    <button onclick="deleteCoupon(${c.id})" class="text-red-400"><i class="fa-solid fa-trash"></i></button>
+                </div>
+             `).join('');
+        }
+        async function addCoupon() {
+            const code = prompt("Coupon Code:");
+            const disc = prompt("Discount %:");
+            if(code && disc) { await fetchAPI('/api/coupons', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ code, discount: disc, expiry_date: '2025-12-31' }) }); loadCoupons(); }
+        }
+        async function deleteCoupon(id) { if(confirm("Delete?")) { await fetchAPI('/api/coupons/'+id, { method: 'DELETE' }); loadCoupons(); } }
+
+        // --- CHATS ---
+        async function loadChats() {
+            try {
+                const chats = await fetchAPI('/api/chat'); // Admin route
+                document.getElementById('chats-tbody').innerHTML = chats.map(c => `
+                    <tr class="border-b">
+                        <td class="p-4 text-xs text-gray-500">${new Date(c.timestamp).toLocaleString()}</td>
+                        <td class="p-4 font-bold ${c.sender === 'bot' ? 'text-brand-accent' : 'text-slate-700'}">${c.sender}</td>
+                        <td class="p-4 text-sm">${c.message}</td>
+                    </tr>
+                `).join('');
+            } catch(e) {}
+        }
+
+        // --- SETTINGS ---
+        async function loadSettings() {
+            const s = await fetchAPI('/api/settings');
+            if(!s.site_logo || s.site_logo.startsWith('/')) {
+                 // It's a URL (image) or empty
+            } else {
+                 document.getElementById('set-logo-text').value = s.site_logo;
+            }
+            document.getElementById('set-marquee').value = s.marquee_text || '';
+            document.getElementById('set-footer').value = s.footer_text || '';
+            document.getElementById('set-shipping').value = s.shipping_fee || 0;
+            document.getElementById('set-tax').value = s.tax_rate || 0;
+            document.getElementById('set-hero-btn').value = s.hero_btn_text || '';
+            document.getElementById('set-social-insta').value = s.social_instagram || '';
+            document.getElementById('set-social-fb').value = s.social_facebook || '';
+            document.getElementById('set-social-twitter').value = s.social_twitter || '';
+            document.getElementById('set-social-yt').value = s.social_youtube || '';
+        }
+
+        async function saveSettings() {
+            const formData = new FormData();
+            const logoText = document.getElementById('set-logo-text').value;
+            if(logoText) formData.append('site_logo', logoText);
+            
+            const file = document.getElementById('set-logo-file').files[0];
+            if(file) formData.append('site_logo_file', file);
+
+            formData.append('marquee_text', document.getElementById('set-marquee').value);
+            formData.append('footer_text', document.getElementById('set-footer').value);
+            formData.append('shipping_fee', document.getElementById('set-shipping').value);
+            formData.append('tax_rate', document.getElementById('set-tax').value);
+            formData.append('hero_btn_text', document.getElementById('set-hero-btn').value);
+            formData.append('social_instagram', document.getElementById('set-social-insta').value);
+            formData.append('social_facebook', document.getElementById('set-social-fb').value);
+            formData.append('social_twitter', document.getElementById('set-social-twitter').value);
+            formData.append('social_youtube', document.getElementById('set-social-yt').value);
+
+            try {
+                const res = await fetch('/api/settings', { method: 'POST', body: formData });
+                if(!res.ok) throw new Error(await res.text());
+                alert("Settings Saved");
+            } catch(e) { alert(e.message); }
+        }
+
+    </script>
+</body>
+</html>

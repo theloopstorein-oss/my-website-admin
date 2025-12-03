@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOOPSTORE | Winter Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Kanit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Kanit', 'sans-serif'] },
+                    colors: { brand: { bg: '#FFFFFF', text: '#111827', red: '#E11D48', light: '#F9FAFB', green: '#10B981', greenDark: '#059669' } },
+                    animation: { 'fade-up': 'fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards', 'marquee': 'marquee 20s linear infinite', 'marquee-infinite': 'marqueeInfinite 30s linear infinite' },
+                    keyframes: { marquee: { '0%': { transform: 'translateX(0%)' }, '100%': { transform: 'translateX(-50%)' } }, marqueeInfinite: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } }, fadeUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } } }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body { scrollbar-width: none; -ms-overflow-style: none; }
+        ::-webkit-scrollbar { display: none; }
+        body { background-color: #FAFAFA; color: #111827; background-image: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23111827' fill-opacity='0.04'/%3E%3C/svg%3E"); }
+        .product-image-container { position: relative; overflow: hidden; border-radius: 0.75rem; transform: translateZ(0); }
+        .product-image-container img { transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .group:hover .primary-img { opacity: 0; }
+        .secondary-img { opacity: 0; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .group:hover .secondary-img { opacity: 1; transform: scale(1.05); }
+        .group:hover .primary-img { transform: scale(1.05); }
+        .btn-sweep { position: relative; overflow: hidden; z-index: 1; transition: color 0.4s ease; }
+        .btn-sweep::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 51%; background-color: #E11D48; z-index: -1; transform: scaleY(0); transform-origin: top; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-sweep::after { content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: 51%; background-color: #E11D48; z-index: -1; transform: scaleY(0); transform-origin: bottom; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-sweep:hover::before, .btn-sweep:hover::after { transform: scaleY(1); }
+        .btn-sweep:hover { color: white !important; }
+        .fill-effect { position: relative; z-index: 1; overflow: hidden; transition: transform 0.5s ease, box-shadow 0.5s ease, border-color 0.5s ease; }
+        .fill-effect::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #FFF1F2; z-index: -1; transform: scaleY(0); transform-origin: bottom; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 1.5rem; }
+        .fill-effect:hover::before { transform: scaleY(1); }
+        .fill-effect:hover { transform: translateY(-8px); box-shadow: 0 20px 40px -12px rgba(225, 29, 72, 0.15); border-color: rgba(225, 29, 72, 0.2); }
+        .sold-out-card:hover .product-image-container::after { content: ''; position: absolute; inset: 0; background-color: rgba(255, 255, 255, 0.6); z-index: 25; transition: background-color 0.3s ease; pointer-events: none; }
+        .sold-out-badge { opacity: 0; transform: translate(-50%, -50%) scale(0.8); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .sold-out-card:hover .sold-out-badge { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .search-input { width: 0; opacity: 0; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); border-bottom: 1px solid transparent; }
+        .search-active .search-input { width: 180px; opacity: 1; border-bottom-color: white; padding-left: 0.5rem; padding-right: 0.5rem; }
+        .chat-widget { position: fixed; bottom: 100px; right: 24px; width: 350px; height: 500px; background: white; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); z-index: 9999; display: flex; flex-direction: column; transform: scale(0); transform-origin: bottom right; transition: transform 0.3s ease; border: 1px solid #eee; overflow: hidden; }
+        .chat-widget.open { transform: scale(1); }
+        .chat-header { background: #E11D48; color: white; padding: 16px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .chat-body { flex: 1; overflow-y: auto; padding: 16px; background: #f8f9fa; }
+        .chat-footer { padding: 12px; border-top: 1px solid #eee; display: flex; gap: 8px; background: white; }
+        .chat-bubble { max-width: 80%; padding: 10px 14px; border-radius: 12px; margin-bottom: 10px; font-size: 13px; line-height: 1.4; }
+        .chat-bubble.user { background: #E11D48; color: white; align-self: flex-end; border-bottom-right-radius: 2px; margin-left: auto; }
+        .chat-bubble.bot { background: white; border: 1px solid #eee; color: #333; align-self: flex-start; border-bottom-left-radius: 2px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body class="font-sans flex flex-col min-h-screen overflow-x-hidden bg-white">
+
+    <!-- MARQUEE BAR -->
+    <div class="bg-black text-white text-[10px] font-bold py-2.5 tracking-[0.3em] uppercase text-center relative z-50 overflow-hidden border-b border-white/10">
+        <div class="animate-marquee flex w-[200%]">
+            <div class="flex gap-32 whitespace-nowrap pr-32 w-1/2 justify-around" id="marquee-text-1"></div>
+            <div class="flex gap-32 whitespace-nowrap pr-32 w-1/2 justify-around" id="marquee-text-2"></div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 bg-black border-b border-white/10 transition-all duration-300">
+        <div class="w-full px-6 md:px-12 h-20 flex items-center justify-between relative">
+            <a href="#home" onclick="navigate('home')" class="flex items-center gap-3 group select-none flex-shrink-0 z-10">
+                <div class="relative w-9 h-9 flex items-center justify-center bg-white text-black rounded-sm overflow-hidden group-hover:bg-brand-red group-hover:text-white transition-colors duration-300 shadow-md">
+                    <span class="font-display font-black text-lg">L</span>
+                </div>
+                <span class="text-xl font-display font-black tracking-tighter leading-none text-white italic hidden md:block" id="logo-text">
+                    LOOP<span class="text-brand-red">STORE</span>
+                </span>
+            </a>
+            <nav class="hidden lg:flex absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 items-center gap-8 xl:gap-12 font-display font-bold text-xs uppercase tracking-[0.15em] text-gray-400">
+                <a id="nav-home" onclick="navigate('home')" class="hover:text-brand-red transition-colors cursor-pointer">Home</a>
+                <a id="nav-shop" onclick="navigate('shop')" class="hover:text-brand-red transition-colors cursor-pointer">Winter Drops</a>
+                <a id="nav-tees" onclick="navigate('category', 'T-Shirts')" class="hover:text-brand-red transition-colors cursor-pointer">T Shirts</a>
+                <a id="nav-hoodies" onclick="navigate('category', 'Hoodies')" class="hover:text-brand-red transition-colors cursor-pointer">Hoodies</a>
+                <a id="nav-track" onclick="navigate('track')" class="hover:text-brand-red transition-colors cursor-pointer">Track Order</a>
+            </nav>
+            <div class="flex items-center gap-6 z-10">
+                <div class="flex items-center gap-4 text-sm text-white flex-shrink-0">
+                    <div id="search-container" class="flex items-center overflow-hidden h-10">
+                         <input type="text" id="search-input" placeholder="Search..." class="search-input bg-transparent text-white outline-none h-full text-xs uppercase tracking-widest font-bold placeholder-gray-500" onkeyup="handleSearch(event)">
+                         <button onclick="toggleSearch()" class="hover:text-brand-red transition-colors px-2"><i class="fa-solid fa-magnifying-glass text-lg"></i></button>
+                    </div>
+                    <button onclick="navigate('cart')" class="hover:text-brand-red transition-colors relative pl-2">
+                        <i class="fa-solid fa-bag-shopping text-lg"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-brand-red text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-black shadow-sm">0</span>
+                    </button>
+                </div>
+                <button class="lg:hidden text-xl text-white hover:text-brand-red" onclick="toggleMenu()"><i class="fa-solid fa-bars-staggered"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE MENU -->
+    <div id="mobile-menu" class="fixed inset-0 bg-black z-50 transform translate-x-full transition-transform duration-500 flex flex-col p-10 overflow-y-auto text-white">
+        <div class="flex justify-between items-center mb-12 border-b border-white/10 pb-6">
+            <span class="font-display font-black text-3xl tracking-tighter">MENU</span>
+            <button onclick="toggleMenu()" class="text-3xl hover:text-brand-red"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <nav class="flex flex-col gap-6 font-display text-3xl font-black uppercase italic">
+            <a onclick="navigate('home'); toggleMenu()" class="hover:text-brand-red hover:pl-4 transition-all">Home</a>
+            <a onclick="navigate('shop'); toggleMenu()" class="hover:text-brand-red hover:pl-4 transition-all">Winter Drops</a>
+            <a onclick="navigate('category', 'T-Shirts'); toggleMenu()" class="hover:text-brand-red hover:pl-4 transition-all">T Shirts</a>
+            <a onclick="navigate('category', 'Hoodies'); toggleMenu()" class="hover:text-brand-red hover:pl-4 transition-all">Hoodies</a>
+            <a onclick="navigate('track'); toggleMenu()" class="hover:text-brand-red hover:pl-4 transition-all text-xl not-italic font-bold">Track Order</a>
+        </nav>
+    </div>
+
+    <!-- MAIN APP -->
+    <main id="app" class="flex-grow w-full min-h-screen"></main>
+
+    <!-- CHATBOT -->
+    <div id="looper-widget" class="chat-widget">
+        <div class="chat-header">
+            <div class="flex items-center gap-2">LOOP SUPPORT</div>
+            <button onclick="toggleChat()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="chat-messages" class="chat-body flex flex-col gap-2">
+            <div class="chat-bubble bot">Hello! I'm LOOP SUPPORT. Ask me anything about our products or your order!</div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="chat-input" placeholder="Type a message..." class="flex-1 bg-transparent text-sm outline-none" onkeypress="handleChat(event)">
+            <button onclick="sendChat()" class="text-brand-red font-bold uppercase text-xs">Send</button>
+        </div>
+    </div>
+    <div class="fixed bottom-6 right-6 z-[100]">
+        <button onclick="toggleChat()" class="bg-brand-red text-white px-6 py-4 rounded-full flex items-center justify-center shadow-2xl hover:bg-red-600 transition-all duration-300 group hover:scale-105 font-bold uppercase tracking-wider text-xs">
+            <span class="mr-2">Chat with us</span> <i class="fa-solid fa-comments text-lg"></i>
+        </button>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#0f0f0f] text-white pt-20 pb-12 border-t-4 border-brand-red">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col lg:flex-row justify-between gap-16 mb-20">
+                <div class="lg:w-1/3">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-8 h-8 flex items-center justify-center bg-brand-red text-white rounded-sm font-display font-black text-lg">L</div>
+                        <h4 class="text-xl font-display font-black italic tracking-tighter">LOOP<span class="text-brand-red">STORE</span></h4>
+                    </div>
+                    <p class="text-gray-400 text-xs leading-relaxed max-w-xs mb-8 border-l border-gray-700 pl-4" id="footer-text-display">Engineered for the concrete jungle. Designed for the bold.</p>
+                    <div class="flex gap-4" id="social-links">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-10 text-sm text-gray-400 flex-grow">
+                    <ul><li class="mb-4 text-white font-bold uppercase text-[10px] tracking-widest">Shop</li><li class="mb-2"><a onclick="navigate('shop')" class="hover:text-white cursor-pointer">Winter Collection</a></li><li class="mb-2"><a onclick="navigate('category', 'T-Shirts')" class="hover:text-white cursor-pointer">T-Shirts</a></li><li class="mb-2"><a onclick="navigate('category', 'Hoodies')" class="hover:text-white cursor-pointer">Hoodies</a></li></ul>
+                    <ul><li class="mb-4 text-white font-bold uppercase text-[10px] tracking-widest">Support</li><li class="mb-2"><a onclick="navigate('track')" class="hover:text-white cursor-pointer">Track Order</a></li><li class="mb-2"><a class="hover:text-white cursor-pointer">Shipping Info</a></li></ul>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 text-[10px] font-bold uppercase text-gray-600 tracking-widest flex flex-col md:flex-row justify-between items-center gap-4">
+                <p>© 2025 Loopstore. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        let CMS = { products: [] };
+        let slideshowImages = [];
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        let settings = {};
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            await Promise.all([fetchProducts(), fetchSlideshow(), fetchSettings()]);
+            applySettings();
+            updateCartCount();
+            navigate('home');
+            document.getElementById('nav-home').classList.add('text-brand-red');
+        });
+
+        async function fetchAPI(url, opts) { const res = await fetch(url, opts); if(!res.ok) throw new Error(await res.text()); return res.json(); }
+        async function fetchProducts() { CMS.products = (await fetchAPI('/api/products')).map(p => ({ ...p, isSoldOut: p.stock <= 0 })); }
+        async function fetchSlideshow() { slideshowImages = (await fetchAPI('/api/slideshow')).map(s => s.image_url); }
+        async function fetchSettings() { settings = await fetchAPI('/api/settings'); }
+
+        function applySettings() {
+            if(settings.marquee_text) {
+                const text = settings.marquee_text;
+                const html = `<span>${text}</span><span>${text}</span><span>${text}</span>`;
+                document.getElementById('marquee-text-1').innerHTML = html;
+                document.getElementById('marquee-text-2').innerHTML = html;
+            }
+            if(settings.site_logo) {
+                const logoEl = document.getElementById('logo-text');
+                if (settings.site_logo.startsWith('/uploads')) {
+                    // Replace text with Image
+                    logoEl.innerHTML = `<img src="${settings.site_logo}" class="h-8 object-contain">`;
+                    // Hide the "L" box maybe? 
+                    // For now replacing just the text part effectively
+                } else {
+                    logoEl.innerHTML = settings.site_logo.replace('STORE', '<span class="text-brand-red">STORE</span>');
+                }
+            }
+            if(settings.footer_text) document.getElementById('footer-text-display').innerText = settings.footer_text;
+            
+            const socials = [];
+            if(settings.social_instagram) socials.push(`<a href="${settings.social_instagram}" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-brand-red hover:text-white transition-colors text-gray-400"><i class="fa-brands fa-instagram"></i></a>`);
+            if(settings.social_facebook) socials.push(`<a href="${settings.social_facebook}" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-brand-red hover:text-white transition-colors text-gray-400"><i class="fa-brands fa-facebook-f"></i></a>`);
+            if(settings.social_twitter) socials.push(`<a href="${settings.social_twitter}" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-brand-red hover:text-white transition-colors text-gray-400"><i class="fa-brands fa-x-twitter"></i></a>`);
+            if(settings.social_youtube) socials.push(`<a href="${settings.social_youtube}" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center hover:bg-brand-red hover:text-white transition-colors text-gray-400"><i class="fa-brands fa-youtube"></i></a>`);
+            document.getElementById('social-links').innerHTML = socials.join('');
+        }
+
+        // --- NAVIGATION ---
+        function navigate(page, param) {
+            window.scrollTo(0, 0);
+            const app = document.getElementById('app');
+            app.innerHTML = '';
+            document.querySelectorAll('nav a').forEach(l => { l.classList.remove('text-brand-red'); l.classList.add('text-gray-400'); });
+            let activeId = 'nav-home';
+            if(page === 'shop') activeId = 'nav-shop';
+            else if(page === 'track') activeId = 'nav-track';
+            const link = document.getElementById(activeId);
+            if(link) { link.classList.add('text-brand-red'); link.classList.remove('text-gray-400'); }
+
+            if(page === 'home') renderHome();
+            else if(page === 'shop') renderShop();
+            else if(page === 'category') renderCategory(param);
+            else if(page === 'product') renderProduct(param);
+            else if(page === 'track') renderTrackOrder();
+            else if(page === 'cart') renderCart();
+            else renderHome();
+        }
+
+        // --- RENDERERS ---
+        function renderHome() {
+            const slideHTML = slideshowImages.map(img => `<div class="flex-shrink-0 w-48 md:w-64 h-64 md:h-80 rounded-xl overflow-hidden mx-2 relative cursor-default slideshow-card"><img src="${img}" class="w-full h-full object-cover"></div>`).join('');
+            app.innerHTML = `
+                <section class="relative h-screen w-full overflow-hidden bg-black">
+                    <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1920&q=80" class="absolute inset-0 w-full h-full object-cover opacity-60">
+                    <div class="absolute inset-0 bg-gradient-to-r from-black/90 via-black/40 to-transparent"></div>
+                    <div class="absolute inset-0 container mx-auto px-6 md:px-12 flex items-center z-10">
+                        <div class="max-w-2xl text-white mt-20">
+                            <p class="text-brand-red font-bold tracking-[0.4em] text-xs mb-6 animate-fade-up uppercase">Volume 02 / Winter 2025</p>
+                            <h1 class="font-display font-black text-[15vw] md:text-[8vw] uppercase leading-[0.85] italic mb-8 animate-fade-up">${settings.hero_btn_text || 'WINTER ARMOUR'}</h1>
+                            <button onclick="navigate('shop')" class="btn-sweep bg-white text-black px-10 py-4 font-display font-bold uppercase tracking-widest shadow-xl">${settings.hero_btn_text || 'SHOP NOW'}</button>
+                        </div>
+                    </div>
+                </section>
+                <section class="py-16 border-b border-gray-100 overflow-hidden bg-white/50 backdrop-blur-sm">
+                    <div class="flex w-full overflow-hidden py-10 -my-10"><div class="flex animate-marquee-infinite w-fit"><div class="flex">${slideHTML}</div><div class="flex">${slideHTML}</div></div></div>
+                </section>
+                <section class="py-24 container mx-auto px-6">
+                    <h2 class="font-display font-black text-3xl uppercase italic mb-12">Trending Now</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">${CMS.products.slice(0, 4).map((p, i) => createProductCard(p, i)).join('')}</div>
+                </section>
+            `;
+        }
+
+        function renderShop() {
+            app.innerHTML = `<div class="bg-gray-50 text-black pt-24 pb-10 text-center border-b border-gray-200"><h1 class="font-display font-black text-4xl md:text-5xl uppercase italic tracking-tighter">Winter Drops</h1></div><div class="container mx-auto px-6 py-20"><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 gap-y-16">${CMS.products.map((p, i) => createProductCard(p, i)).join('')}</div></div>`;
+        }
+
+        function renderCategory(cat) {
+            const filtered = CMS.products.filter(p => p.category === cat);
+            app.innerHTML = `<div class="bg-gray-50 text-black pt-24 pb-10 text-center border-b border-gray-200"><h1 class="font-display font-black text-4xl md:text-5xl uppercase italic tracking-tighter">${cat}</h1></div><div class="container mx-auto px-6 py-24"><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 gap-y-16">${filtered.map((p, i) => createProductCard(p, i)).join('')}</div></div>`;
+        }
+
+        function renderProduct(id) {
+            const p = CMS.products.find(x => x.id === id);
+            if(!p) return renderShop();
+            const thumbs = p.images.map(img => `<div onclick="document.getElementById('main-prod-img').src='${img}'" class="cursor-pointer w-20 h-24 flex-shrink-0 bg-gray-100 rounded overflow-hidden"><img src="${img}" class="w-full h-full object-cover"></div>`).join('');
+            app.innerHTML = `
+                <div class="container mx-auto px-6 py-10 md:py-16 animate-fade-in">
+                    <button onclick="navigate('shop')" class="mb-10 font-bold text-[10px] uppercase text-gray-500 hover:text-black flex items-center gap-3">Back to Shop</button>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-24">
+                        <div class="lg:col-span-5 flex flex-col gap-6"><div class="aspect-[3/4] bg-gray-100 rounded-xl overflow-hidden"><img id="main-prod-img" src="${p.images[0]}" class="w-full h-full object-cover mix-blend-multiply"></div><div class="flex gap-3 overflow-x-auto justify-center">${thumbs}</div></div>
+                        <div class="lg:col-span-7 pt-4 flex flex-col justify-center lg:pl-10">
+                            <span class="bg-black text-white px-3 py-1 text-[9px] font-bold uppercase rounded-sm w-fit mb-4">${p.category}</span>
+                            <h1 class="font-display font-black text-4xl uppercase italic mb-2">${p.title}</h1>
+                            <div class="flex items-end gap-4 mb-8"><p class="text-3xl font-black text-brand-red font-display">${p.price}</p>${p.mrp ? `<p class="text-xl text-gray-400 font-bold line-through">${p.mrp}</p>` : ''}</div>
+                            <div class="mb-4"><label class="text-[10px] font-bold uppercase text-gray-400 mb-3 block">Size</label><div class="flex gap-3">${(p.sizes && p.sizes.length ? p.sizes : ['M']).map(s => `<label class="cursor-pointer"><input type="radio" name="size" value="${s}" class="peer sr-only"><div class="w-10 h-10 border flex items-center justify-center font-bold peer-checked:bg-black peer-checked:text-white hover:border-black rounded-md">${s}</div></label>`).join('')}</div></div>
+                            <div class="mb-8"><label class="text-[10px] font-bold uppercase text-gray-400 mb-3 block">Quantity</label><div class="flex items-center border w-fit rounded-md"><button onclick="document.getElementById('qty').value = Math.max(1, parseInt(document.getElementById('qty').value)-1)" class="px-3 py-2">-</button><input id="qty" value="1" class="w-12 text-center font-bold" readonly><button onclick="document.getElementById('qty').value = parseInt(document.getElementById('qty').value)+1" class="px-3 py-2">+</button></div></div>
+                            <button onclick="addToCart(${p.id}, document.querySelector('input[name=size]:checked')?.value, parseInt(document.getElementById('qty').value))" class="btn-sweep w-full bg-black text-white py-4 font-black uppercase text-lg rounded-xl">ADD TO CART</button>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function createProductCard(p, i) {
+            const numericPrice = parseInt(p.price.replace(/[^\d]/g, ''));
+            const mrpDisplay = p.mrp || "₹" + Math.floor(numericPrice * 1.4).toLocaleString('en-IN');
+            return `
+                <div class="group cursor-pointer flex flex-col fill-effect" onclick="navigate('product', ${p.id})">
+                    <div class="relative aspect-[3/4] bg-gray-100 mb-4 overflow-hidden product-image-container shadow-sm">
+                        <img src="${p.images[0]}" class="primary-img absolute inset-0 w-full h-full object-cover z-10 mix-blend-multiply">
+                        <img src="${p.images[1]||p.images[0]}" class="secondary-img absolute inset-0 w-full h-full object-cover z-0 mix-blend-multiply">
+                    </div>
+                    <div class="relative z-10 px-1 flex flex-col flex-grow">
+                        <div class="flex justify-between items-baseline mb-1">
+                            <h3 class="font-display font-black text-xl uppercase leading-none text-black group-hover:text-brand-red transition-colors truncate pr-2">${p.title}</h3>
+                            <div class="flex flex-col items-end"><span class="font-display font-black text-xl text-black group-hover:text-brand-red">${p.price}</span><span class="text-xs text-gray-400 line-through">${mrpDisplay}</span></div>
+                        </div>
+                        <div class="mt-auto"><button onclick="event.stopPropagation(); addToCart(${p.id}, 'M');" class="btn-sweep w-full bg-black text-white py-3 text-xs font-black uppercase rounded-sm shadow-md">Buy Now</button></div>
+                    </div>
+                </div>`;
+        }
+
+        // --- TRACKING ---
+        function renderTrackOrder() {
+            app.innerHTML = `
+                <div class="min-h-[80vh] flex flex-col items-center justify-center px-6 py-20">
+                    <h1 class="font-display font-black text-4xl mb-4 text-center">Track Order</h1>
+                    <div class="w-full max-w-2xl bg-white p-8 rounded-2xl shadow-xl border relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-brand-green"></div>
+                        <input id="track-id" type="text" placeholder="Enter Order ID" class="w-full border p-4 rounded-lg mb-6 bg-gray-50 font-bold">
+                        <button onclick="trackOrder()" class="w-full bg-brand-green text-white font-bold uppercase py-4 rounded-lg shadow-lg">Track Result</button>
+                        <div id="track-result" class="mt-8 hidden"></div>
+                    </div>
+                </div>`;
+        }
+        async function trackOrder() {
+            const id = document.getElementById('track-id').value;
+            let currentStatus = 'created';
+            try {
+                const res = await fetch('/api/orders/' + id);
+                if (res.ok) {
+                    const order = await res.json();
+                    currentStatus = order.status || 'created';
+                } else {
+                    alert("Order not found");
+                    return;
+                }
+            } catch (e) {
+                // If offline or error, fallback to mock for demo
+                currentStatus = 'shipped'; 
+            }
+
+            const steps = ['created', 'paid', 'shipped', 'delivered'];
+            const stepIdx = steps.indexOf(currentStatus.toLowerCase());
+            
+            let html = `<div class="flex justify-between items-center relative mt-8">`;
+            steps.forEach((step, i) => {
+                const active = i <= stepIdx ? 'bg-brand-green text-white' : 'bg-gray-200 text-gray-400';
+                html += `
+                    <div class="flex flex-col items-center z-10">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs ${active}">${i+1}</div>
+                        <span class="text-xs font-bold uppercase mt-2 ${i <= stepIdx ? 'text-brand-green' : 'text-gray-400'}">${step}</span>
+                    </div>
+                `;
+            });
+            // Line
+            html += `<div class="absolute top-4 left-0 w-full h-1 bg-gray-200 -z-0"></div><div class="absolute top-4 left-0 h-1 bg-brand-green -z-0" style="width: ${(stepIdx/(steps.length-1))*100}%"></div></div>`;
+            
+            const resDiv = document.getElementById('track-result');
+            resDiv.innerHTML = html;
+            resDiv.classList.remove('hidden');
+        }
+
+        // --- CART & CHECKOUT ---
+        function renderCart() {
+            const subtotal = cart.reduce((acc, item) => acc + (parseInt(item.price.replace(/[^\d]/g, '')) * (item.quantity||1)), 0);
+            const shipping = parseInt(settings.shipping_fee || 0);
+            const taxRate = parseInt(settings.tax_rate || 0);
+            const tax = Math.floor(subtotal * (taxRate/100));
+            const total = subtotal + shipping + tax;
+
+            app.innerHTML = `
+                <div class="bg-gray-50 py-10 border-b border-gray-200 mb-10"><div class="container mx-auto px-6"><h1 class="font-display font-black text-4xl uppercase italic">Your Cart</h1></div></div>
+                <div class="container mx-auto px-6 pb-20">
+                    <div class="flex flex-col lg:flex-row gap-12 lg:gap-20">
+                        <div class="lg:w-2/3 space-y-6">
+                            ${cart.length ? cart.map((item, idx) => `
+                                <div class="flex gap-4 border-b pb-6 items-center">
+                                    <img src="${item.images[0]}" class="w-20 h-24 object-cover rounded bg-gray-100">
+                                    <div class="flex-grow">
+                                        <h3 class="font-bold uppercase">${item.title}</h3>
+                                        <p class="text-xs text-gray-500 mb-2">Size: ${item.selectedSize} | Qty: ${item.quantity||1}</p>
+                                        <span class="font-bold">${item.price}</span>
+                                    </div>
+                                    <button onclick="removeFromCart(${idx})" class="text-red-500"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            `).join('') : '<p>Cart Empty</p>'}
+                        </div>
+                        <div class="lg:w-1/3">
+                            <div class="bg-white p-8 rounded-2xl border shadow-xl sticky top-24">
+                                <h3 class="font-bold text-xl uppercase mb-6">Summary</h3>
+                                <div class="space-y-4 text-sm mb-6">
+                                    <div class="flex justify-between"><span>Subtotal</span><span>₹${subtotal}</span></div>
+                                    <div class="flex justify-between"><span>Shipping</span><span>₹${shipping}</span></div>
+                                    <div class="flex justify-between"><span>Tax (${taxRate}%)</span><span>₹${tax}</span></div>
+                                    <div class="flex gap-2"><input id="coupon-code" placeholder="Coupon Code" class="border p-2 rounded w-full"><button onclick="applyCoupon()" class="bg-black text-white px-4 rounded font-bold uppercase">Apply</button></div>
+                                    <div id="coupon-msg" class="text-xs text-green-600 hidden"></div>
+                                </div>
+                                <div class="border-t pt-4 mb-6 flex justify-between text-lg font-black uppercase"><span>Total</span><span id="final-total">₹${total}</span></div>
+                                <button onclick="checkout(${total})" class="w-full bg-brand-red text-white py-4 font-black uppercase rounded-lg shadow-lg">Proceed to Checkout</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        async function applyCoupon() {
+            const code = document.getElementById('coupon-code').value;
+            const res = await fetchAPI('/api/coupons/verify', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ code }) });
+            if(res.valid) {
+                document.getElementById('coupon-msg').innerText = `Coupon Applied: ${res.discount}% Off`;
+                document.getElementById('coupon-msg').classList.remove('hidden');
+                // Recalc logic simplified for demo
+                alert("Coupon Applied! (Logic would update total here)");
+            } else {
+                alert("Invalid Coupon");
+            }
+        }
+
+        // --- HELPERS ---
+        function toggleSearch() { const c = document.getElementById('search-container'); c.classList.toggle('search-active'); if(c.classList.contains('search-active')) document.getElementById('search-input').focus(); }
+        function handleSearch(e) { /* Search Logic reused */ }
+        function toggleMenu() { document.getElementById('mobile-menu').classList.toggle('translate-x-full'); }
+        function toggleChat() { document.getElementById('looper-widget').classList.toggle('open'); }
+        function addToCart(id, size, qty=1) { 
+            const p = CMS.products.find(x => x.id === id);
+            if(p) { cart.push({...p, selectedSize: size||'M', quantity: qty}); localStorage.setItem('cart', JSON.stringify(cart)); updateCartCount(); navigate('cart'); }
+        }
+        function removeFromCart(i) { cart.splice(i, 1); localStorage.setItem('cart', JSON.stringify(cart)); updateCartCount(); renderCart(); }
+        function updateCartCount() { document.getElementById('cart-count').innerText = cart.length; }
+        
+        async function checkout(amount) {
+            try {
+                const res = await fetch('/api/create-order', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ amount, currency: "INR" }) });
+                const order = await res.json();
+                const options = {
+                    key: "rzp_test_1DP5mmOlF5G5ag", amount: order.amount, currency: order.currency, name: "Loopstore", order_id: order.id,
+                    handler: async function (response){
+                        await fetch('/api/verify-payment', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ razorpay_order_id: response.razorpay_order_id, razorpay_payment_id: response.razorpay_payment_id, razorpay_signature: response.razorpay_signature }) });
+                        alert("Order Placed Successfully!"); cart = []; localStorage.setItem('cart', '[]'); navigate('home');
+                    },
+                    modal: { onDismiss: function() { 
+                        // Custom nice alert instead of Razorpay default error
+                        const div = document.createElement('div');
+                        div.className = 'fixed inset-0 bg-black/80 flex items-center justify-center z-[200]';
+                        div.innerHTML = `<div class="bg-white p-8 rounded-xl text-center"><h3 class="font-bold text-xl mb-2">Payment Cancelled</h3><p class="text-gray-500 mb-6">You cancelled the payment process.</p><button onclick="this.closest('.fixed').remove()" class="bg-black text-white px-6 py-2 rounded font-bold uppercase">Close</button></div>`;
+                        document.body.appendChild(div);
+                    }}
+                };
+                const rzp = new Razorpay(options);
+                rzp.on('payment.failed', function (response){
+                    // Mock Success for Testing if keys invalid
+                    const div = document.createElement('div');
+                    div.className = 'fixed inset-0 bg-black/80 flex items-center justify-center z-[200]';
+                    div.innerHTML = `<div class="bg-white p-8 rounded-xl text-center max-w-sm"><h3 class="font-bold text-xl text-red-500 mb-2">Payment Gateway Error</h3><p class="text-gray-500 text-sm mb-6">Invalid API Key or Network Issue. <br><b>Testing Mode:</b> Would you like to simulate a successful payment?</p><div class="flex gap-4 justify-center"><button onclick="this.closest('.fixed').remove()" class="border px-4 py-2 rounded">Cancel</button><button onclick="simulateSuccess('${order.id}'); this.closest('.fixed').remove()" class="bg-green-500 text-white px-4 py-2 rounded font-bold">Simulate Success</button></div></div>`;
+                    document.body.appendChild(div);
+                });
+                rzp.open();
+            } catch(e) { alert("Checkout Init Failed"); }
+        }
+        
+        async function simulateSuccess(orderId) {
+            await fetch('/api/verify-payment', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ razorpay_order_id: orderId, razorpay_payment_id: "mock_pay_id", razorpay_signature: "mock_sig" }) });
+            alert("Order Placed Successfully (Mock)!"); cart = []; localStorage.setItem('cart', '[]'); updateCartCount(); navigate('home');
+        }
+
+        async function sendChat() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if(!msg) return;
+            document.getElementById('chat-messages').innerHTML += `<div class="chat-bubble user">${msg}</div>`;
+            input.value = '';
+            try {
+                const res = await fetch('/api/chat', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ message: msg }) });
+                const data = await res.json();
+                document.getElementById('chat-messages').innerHTML += `<div class="chat-bubble bot">${data.reply}</div>`;
+            } catch(e) { }
+        }
+        function handleChat(e) { if(e.key === 'Enter') sendChat(); }
+    </script>
+</body>
+</html>
